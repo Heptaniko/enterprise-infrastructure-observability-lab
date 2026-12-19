@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1040" viewBox="0 0 1600 1040" role="img" aria-labelledby="title desc">
+<title id="title">Enterprise Infrastructure Observability Lab architecture</title>
+<desc id="desc">Docker Compose topology across frontend, backend, and monitoring networks, including application requests, Prometheus metrics, and Alloy to Loki log collection.</desc>
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#334155"/></marker>
+  <marker id="dotted" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#64748b"/></marker>
+  <style>
+    text{font-family:Inter,Segoe UI,Arial,sans-serif;fill:#0f172a}
+    .title{font-size:34px;font-weight:700}.subtitle{font-size:17px;fill:#475569}
+    .net{fill:#f8fafc;stroke:#94a3b8;stroke-width:2;stroke-dasharray:10 7}
+    .nettitle{font-size:22px;font-weight:700;fill:#334155}
+    .box{fill:#fff;stroke:#475569;stroke-width:2;rx:14}
+    .app{fill:#eff6ff;stroke:#2563eb}.data{fill:#f0fdf4;stroke:#16a34a}
+    .obs{fill:#f5f3ff;stroke:#7c3aed}.logs{fill:#fff7ed;stroke:#ea580c}
+    .node{font-size:20px;font-weight:700}.meta{font-size:14px;fill:#475569}
+    .flow{fill:none;stroke:#334155;stroke-width:3;marker-end:url(#arrow)}
+    .metric{fill:none;stroke:#2563eb;stroke-width:3;stroke-dasharray:9 6;marker-end:url(#arrow)}
+    .logflow{fill:none;stroke:#ea580c;stroke-width:3;stroke-dasharray:3 6;marker-end:url(#arrow)}
+    .legend{font-size:15px;fill:#334155}
+  </style>
+</defs>
+<rect width="1600" height="1040" fill="#ffffff"/>
+<text x="70" y="65" class="title">Enterprise Infrastructure &amp; Observability Lab</text>
+<text x="70" y="98" class="subtitle">Docker Compose topology · three isolated networks · application, metrics and log flows</text>
+
+<!-- Network boundaries -->
+<rect x="55" y="145" width="1490" height="270" rx="22" class="net"/>
+<text x="85" y="183" class="nettitle">frontend network</text>
+<rect x="55" y="455" width="480" height="250" rx="22" class="net"/>
+<text x="85" y="493" class="nettitle">backend network · internal</text>
+<rect x="565" y="455" width="980" height="435" rx="22" class="net"/>
+<text x="595" y="493" class="nettitle">monitoring network</text>
+
+<!-- Frontend nodes -->
+<rect x="105" y="235" width="210" height="105" class="box app"/>
+<text x="210" y="275" text-anchor="middle" class="node">Local operator</text><text x="210" y="303" text-anchor="middle" class="meta">localhost</text>
+<rect x="410" y="235" width="190" height="105" class="box app"/>
+<text x="505" y="275" text-anchor="middle" class="node">Nginx</text><text x="505" y="303" text-anchor="middle" class="meta">:80 · HTTP entry</text>
+<rect x="700" y="235" width="210" height="105" class="box app"/>
+<text x="805" y="275" text-anchor="middle" class="node">FastAPI</text><text x="805" y="303" text-anchor="middle" class="meta">:8000 · /health · /metrics</text>
+<rect x="1075" y="235" width="215" height="105" class="box obs"/>
+<text x="1182" y="275" text-anchor="middle" class="node">Prometheus</text><text x="1182" y="303" text-anchor="middle" class="meta">:9090 · scrape + rules</text>
+<rect x="1350" y="235" width="150" height="105" class="box obs"/>
+<text x="1425" y="275" text-anchor="middle" class="node">Grafana</text><text x="1425" y="303" text-anchor="middle" class="meta">:3000 · UI</text>
+
+<!-- Backend -->
+<rect x="180" y="545" width="220" height="105" class="box data"/>
+<text x="290" y="585" text-anchor="middle" class="node">PostgreSQL</text><text x="290" y="613" text-anchor="middle" class="meta">:5432 · persistent volume</text>
+
+<!-- Monitoring -->
+<rect x="625" y="555" width="205" height="105" class="box obs"/>
+<text x="727" y="595" text-anchor="middle" class="node">Node Exporter</text><text x="727" y="623" text-anchor="middle" class="meta">container metrics</text>
+<rect x="940" y="555" width="205" height="105" class="box logs"/>
+<text x="1042" y="595" text-anchor="middle" class="node">Grafana Alloy</text><text x="1042" y="623" text-anchor="middle" class="meta">Docker log discovery</text>
+<rect x="1260" y="555" width="205" height="105" class="box logs"/>
+<text x="1362" y="595" text-anchor="middle" class="node">Loki</text><text x="1362" y="623" text-anchor="middle" class="meta">:3100 · log storage</text>
+<rect x="940" y="735" width="205" height="90" class="box"/>
+<text x="1042" y="773" text-anchor="middle" class="node">Docker Engine</text><text x="1042" y="799" text-anchor="middle" class="meta">socket · privileged access</text>
+
+<!-- External optional -->
+<rect x="625" y="755" width="205" height="90" class="box"/>
+<text x="727" y="793" text-anchor="middle" class="node">Separate Linux VM</text><text x="727" y="819" text-anchor="middle" class="meta">optional · Node Exporter</text>
+
+<!-- Flows -->
+<path d="M315 287 H410" class="flow"/>
+<path d="M600 287 H700" class="flow"/>
+<path d="M805 340 V505 H400 V545" class="flow"/>
+<path d="M805 235 V205 H1182 V235" class="metric"/>
+<path d="M830 607 H1075 V340" class="metric"/>
+<path d="M1182 340 V400 H1425 V340" class="flow"/>
+<path d="M1362 555 V505 H1425 V340" class="logflow"/>
+<path d="M1042 735 V660" class="logflow"/>
+<path d="M1145 780 H1200 V660 H1260" class="logflow"/>
+<path d="M727 755 V660" class="metric"/>
+
+<!-- Flow labels -->
+<text x="346" y="270" class="meta">HTTP</text>
+<text x="628" y="270" class="meta">proxy</text>
+<text x="855" y="195" class="meta">scrape /metrics</text>
+<text x="850" y="590" class="meta">scrape</text>
+<text x="1200" y="388" class="meta">queries</text>
+<text x="1380" y="480" class="meta">LogQL</text>
+
+<!-- Legend and note -->
+<line x1="85" y1="950" x2="145" y2="950" class="flow"/><text x="160" y="956" class="legend">Application / query flow</text>
+<line x1="420" y1="950" x2="480" y2="950" class="metric"/><text x="495" y="956" class="legend">Metrics scrape</text>
+<line x1="720" y1="950" x2="780" y2="950" class="logflow"/><text x="795" y="956" class="legend">Log collection / query</text>
+<text x="85" y="1000" class="meta">Note: Prometheus and Grafana are dual-homed across frontend and monitoring networks; FastAPI is dual-homed across frontend and internal backend.</text>
+</svg>
