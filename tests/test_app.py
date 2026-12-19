@@ -60,3 +60,10 @@ def test_event_rejects_message_over_limit():
 def test_event_requires_message():
     response = client.post("/events", json={})
     assert response.status_code == 422
+
+def test_unmatched_request_is_counted_with_bounded_path_label():
+    response = client.get("/route-that-does-not-exist")
+    assert response.status_code == 404
+    metrics_response = client.get("/metrics")
+    assert 'path="unmatched"' in metrics_response.text
+    assert 'status_code="404"' in metrics_response.text
