@@ -8,7 +8,7 @@ The goal is to practise the operational lifecycle: deploy services, monitor heal
 
 - **Nginx + FastAPI:** local HTTP entry point, health endpoints, event API and Prometheus metrics.
 - **PostgreSQL:** isolated database network and persistent named volume.
-- **Prometheus + Node Exporter:** application and host metrics, with alert rules.
+- **Prometheus + Node Exporter:** application and Node Exporter metrics, alert rules, and optional file-based discovery for a separate Linux VM.
 - **Grafana:** provisioned Prometheus/Loki data sources and infrastructure dashboard.
 - **Loki + Alloy:** container log collection and centralised querying.
 - **Ansible:** repeatable baseline configuration of a dedicated Ubuntu/Debian lab VM.
@@ -49,7 +49,7 @@ Follow `docs/runbooks/backup-restore.md` for verification. The API and database 
 
 ## Linux configuration with Ansible
 
-A baseline playbook is provided in `infra/ansible/`. It targets a dedicated Ubuntu/Debian VM, not the Docker host. See its README for inventory setup, syntax validation and execution. Terraform is intentionally left as a future extension rather than represented as working infrastructure.
+A baseline playbook is provided in `infra/ansible/`. It targets a dedicated Ubuntu/Debian VM, not the Docker host. To add that VM to Prometheus, add its reachable exporter address to `config/targets/linux-vm.yml` using the example format in `infra/ansible/README.md`, then reload/restart Prometheus. See the Ansible README for inventory setup, syntax validation and execution. Terraform is intentionally left as a future extension rather than represented as working infrastructure.
 
 ## What this project demonstrates
 
