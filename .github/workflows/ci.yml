@@ -55,8 +55,8 @@ jobs:
             -v "$PWD/config/alerts.yml:/etc/prometheus/alerts.yml:ro" \
             -v "$PWD/config/targets:/etc/prometheus/targets:ro" \
             --entrypoint=/bin/promtool prom/prometheus:v2.55.1 \
-            check check config /etc/prometheus/prometheus.yml
+            check config /etc/prometheus/prometheus.yml
           docker run --rm \
             -v "$PWD/config/alerts.yml:/etc/prometheus/alerts.yml:ro" \
             --entrypoint=/bin/promtool prom/prometheus:v2.55.1 \
-            check check rules /etc/prometheus/alerts.yml
+            check rules /etc/prometheus/alerts.yml
