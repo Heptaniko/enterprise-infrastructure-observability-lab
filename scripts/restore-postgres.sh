@@ -10,6 +10,10 @@ ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 backup="$1"
 [[ "$backup" = /* ]] || backup="${ROOT_DIR}/$backup"
 [[ -f "$backup" && -s "$backup" ]] || { echo "Backup file missing or empty: $backup" >&2; exit 1; }
+if ! gzip -t "$backup"; then
+  echo "Backup archive is corrupt; refusing to modify the database." >&2
+  exit 1
+fi
 
 echo "WARNING: this DROPS and recreates the public schema in the configured database."
 read -r -p "Type RESTORE to continue: " confirmation
