@@ -3,8 +3,8 @@
 ## Runtime topology
 
 - **Nginx** exposes the FastAPI service on localhost.
-- **FastAPI** exposes health and Prometheus metrics endpoints.
-- **PostgreSQL** runs on an isolated backend network and persists data in a named volume. The application connection is configured but application persistence is a follow-on milestone.
+- **FastAPI** exposes liveness, database connectivity, event persistence, and Prometheus metrics endpoints.
+- **PostgreSQL** runs on an isolated backend network and persists data in a named volume. The API creates an events table and supports insert/list operations.
 - **Prometheus** scrapes the API and Node Exporter and evaluates rules from `config/alerts.yml`.
 - **Grafana** queries Prometheus and Loki. Data sources and the infrastructure dashboard are provisioned from version-controlled files.
 - **Loki** stores container logs.
