@@ -4,7 +4,8 @@
 
 - Published service ports bind to localhost.
 - PostgreSQL is isolated on an internal Compose network and has no published host port.
-- The API image runs as a non-root user.
+- The API image runs as a non-root user, drops all Linux capabilities and enables `no-new-privileges`.
+- Nginx suppresses its version token, limits request body size and adds baseline anti-sniffing, frame and referrer headers.
 - Grafana sign-up is disabled.
 - Secrets are supplied through an ignored local `.env` file, not committed to Git.
 - Terraform state, local environments, backups, and Python cache files are ignored.
