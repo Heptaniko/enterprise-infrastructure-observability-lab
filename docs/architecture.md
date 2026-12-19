@@ -2,39 +2,13 @@
 
 ## Architecture diagram
 
-```mermaid
-flowchart LR
-    Client[Local operator] --> Nginx[Nginx :80]
-    Nginx --> API[FastAPI :8000]
-    API --> DB[(PostgreSQL)]
+The diagram below shows the three Docker Compose networks and the main application, telemetry, and log flows.
 
-    Prom[Prometheus :9090] -->|scrape /metrics| API
-    Prom -->|scrape| Node[Node Exporter]
-    Prom -. optional file SD .-> VM[Separate Linux VM]
+![Enterprise infrastructure observability architecture](architecture.png)
 
-    Grafana[Grafana :3000] --> Prom
-    Grafana --> Loki[Loki :3100]
-    Docker[Docker Engine API] --> Alloy[Grafana Alloy]
-    Alloy -->|container logs| Loki
-
-    subgraph Frontend network
-      Nginx
-      API
-      Prom
-      Grafana
-    end
-    subgraph Backend network (internal)
-      API
-      DB
-    end
-    subgraph Monitoring network
-      Prom
-      Grafana
-      Node
-      Loki
-      Alloy
-    end
-```
+**Request path:** Local operator → Nginx → FastAPI → PostgreSQL.  
+**Metrics path:** Prometheus scrapes FastAPI and Node Exporter; Grafana queries Prometheus.  
+**Log path:** Grafana Alloy discovers Docker containers and forwards their logs to Loki; Grafana queries Loki.
 
 ## Runtime topology
 
