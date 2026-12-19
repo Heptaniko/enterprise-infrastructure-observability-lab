@@ -2,7 +2,7 @@ services:
   app:
     build: ./app
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-ops_user}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-ops_lab}
+      DATABASE_URL: ${POSTGRES_USER:-ops_user}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-ops_lab}
     depends_on:
       db: {condition: service_healthy}
     networks: [frontend, backend]
@@ -35,7 +35,7 @@ services:
     image: prom/prometheus:v2.55.1
     command: ["--config.file=/etc/prometheus/prometheus.yml"]
     ports: ["127.0.0.1:9090:9090"]
-    volumes: ["./config/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    volumes: ["./config/prometheus.yml:/etc/prometheus/prometheus.yml:ro", "./config/alerts.yml:/etc/prometheus/alerts.yml:ro"]
     networks: [frontend, monitoring]
   node-exporter:
     image: prom/node-exporter:v1.8.2
@@ -46,6 +46,16 @@ services:
     ports: ["127.0.0.1:3100:3100"]
     volumes: ["./config/loki.yml:/etc/loki/config.yml:ro"]
     networks: [monitoring]
+  alloy:
+    image: grafana/alloy:v1.23.0
+    command: ["run", "--server.http.listen-addr=0.0.0.0:12345", "--storage.path=/var/lib/alloy/data", "/etc/alloy/config.alloy"]
+    volumes:
+      - "./config/config.alloy:/etc/alloy/config.alloy:ro"
+      - "/var/run/docker.sock:/var/run/docker.sock"
+      - "alloy_data:/var/lib/alloy/data"
+    networks: [monitoring]
+    depends_on: [loki]
+    restart: unless-stopped
   grafana:
     image: grafana/grafana:11.3.1
     environment:
@@ -61,6 +71,7 @@ services:
     depends_on: [prometheus, loki]
 volumes:
   postgres_data:
+  alloy_data:
 networks:
   frontend:
   backend:
