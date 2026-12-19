@@ -9,7 +9,7 @@
 - **Grafana** queries Prometheus and Loki. Data sources and the infrastructure dashboard are provisioned from version-controlled files.
 - **Loki** stores container logs.
 - **Grafana Alloy** discovers Docker containers through the Docker Engine socket, collects their logs, adds stable labels, and forwards them to Loki.
-- **Node Exporter** exposes host metrics to Prometheus.
+- **Node Exporter** exposes metrics from its own runtime/container. A separate Linux VM configured by Ansible can be added to the `linux-lab-vm` scrape job through `config/targets/linux-vm.yml`; the target list is intentionally empty until a reachable VM address is supplied.
 
 ## Networks
 
