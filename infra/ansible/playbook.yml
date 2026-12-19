@@ -1,0 +1,46 @@
+---
+- name: Configure a Linux operations lab host
+  hosts: lab_linux
+  become: true
+  vars:
+    operations_packages:
+      - curl
+      - git
+      - htop
+      - jq
+      - prometheus-node-exporter
+      - unattended-upgrades
+      - fail2ban
+
+  tasks:
+    - name: Refresh apt package metadata
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Install baseline operations packages
+      ansible.builtin.apt:
+        name: "{{ operations_packages }}"
+        state: present
+
+    - name: Ensure Node Exporter is enabled and running
+      ansible.builtin.service:
+        name: prometheus-node-exporter
+        state: started
+        enabled: true
+
+    - name: Ensure Fail2ban is enabled and running
+      ansible.builtin.service:
+        name: fail2ban
+        state: started
+        enabled: true
+
+    - name: Enable unattended security upgrades
+      ansible.builtin.copy:
+        dest: /etc/apt/apt.conf.d/20auto-upgrades
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          APT::Periodic::Update-Package-Lists "1";
+          APT::Periodic::Unattended-Upgrade "1";
