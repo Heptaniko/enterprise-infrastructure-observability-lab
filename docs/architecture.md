@@ -1,3 +1,22 @@
 # Architecture
 
-Nginx exposes the app on localhost. FastAPI and PostgreSQL are separated into frontend/backend networks. Prometheus scrapes API and host metrics. Grafana queries Prometheus and Loki. Loki stores logs; log shipping and richer host telemetry are a follow-on validation milestone.
+## Runtime topology
+
+- **Nginx** exposes the FastAPI service on localhost.
+- **FastAPI** exposes health and Prometheus metrics endpoints.
+- **PostgreSQL** runs on an isolated backend network and persists data in a named volume. The application connection is configured but application persistence is a follow-on milestone.
+- **Prometheus** scrapes the API and Node Exporter and evaluates rules from `config/alerts.yml`.
+- **Grafana** queries Prometheus and Loki. Data sources and the infrastructure dashboard are provisioned from version-controlled files.
+- **Loki** stores container logs.
+- **Grafana Alloy** discovers Docker containers through the Docker Engine socket, collects their logs, adds stable labels, and forwards them to Loki.
+- **Node Exporter** exposes host metrics to Prometheus.
+
+## Networks
+
+- `frontend`: Nginx, API, Prometheus, Grafana.
+- `backend`: API and PostgreSQL; marked internal.
+- `monitoring`: Prometheus, Grafana, Loki, Alloy, and Node Exporter.
+
+## Security boundary
+
+All published HTTP ports bind to `127.0.0.1`. The Docker socket is mounted into Alloy for container discovery and log collection; Docker socket access is highly privileged. Keep this stack local and trusted. This is a learning lab, not a production security boundary.
