@@ -2,7 +2,7 @@ services:
   app:
     build: ./app
     environment:
-      DATABASE_URL: ${POSTGRES_USER:-ops_user}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-ops_lab}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ops_user}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-ops_lab}
     depends_on:
       db: {condition: service_healthy}
     networks: [frontend, backend]
