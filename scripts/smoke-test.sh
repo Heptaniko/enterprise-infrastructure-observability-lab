@@ -57,4 +57,17 @@ done
 [[ "$dashboard_ok" == true ]] || { echo "ERROR: provisioned Grafana dashboard is unavailable" >&2; exit 1; }
 printf 'PASS: provisioned Grafana dashboard is available\n'
 
+logs_ok=false
+for ((i=1; i<=30; i++)); do
+  if curl --silent --show-error --fail \
+    "$LOKI_URL/loki/api/v1/label/project/values" |
+    grep -q 'enterprise-infrastructure-observability-lab'; then
+    logs_ok=true
+    break
+  fi
+  sleep 2
+done
+[[ "$logs_ok" == true ]] || { echo "ERROR: Alloy logs were not found in Loki" >&2; exit 1; }
+printf 'PASS: Alloy is shipping container logs to Loki\n'
+
 printf 'PASS: infrastructure smoke tests completed\n'
