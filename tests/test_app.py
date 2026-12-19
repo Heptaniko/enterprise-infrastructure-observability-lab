@@ -25,6 +25,7 @@ def test_metrics_endpoint():
     response = client.get("/metrics")
     assert response.status_code == 200
     assert "ops_lab_requests_total" in response.text
+    assert "status_code" in response.text
 
 
 @pytest.mark.skipif(not HAS_DATABASE, reason="DATABASE_URL is not configured")
