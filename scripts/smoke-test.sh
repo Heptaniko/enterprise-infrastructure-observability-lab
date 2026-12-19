@@ -29,7 +29,7 @@ wait_for "Grafana Alloy" "http://127.0.0.1:12345/-/ready"
 headers="$(curl --silent --show-error --fail -D - -o /dev/null "$BASE_URL/health")"
 grep -qi '^X-Content-Type-Options: nosniff' <<<"$headers"
 grep -qi '^X-Frame-Options: DENY' <<<"$headers"
-printf 'PASS: Nginx baseline security headers are present\\n'
+printf 'PASS: Nginx baseline security headers are present\n'
 
 curl --silent --show-error --fail -X POST "$BASE_URL/events" \
   -H 'Content-Type: application/json' \
