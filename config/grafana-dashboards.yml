@@ -1,0 +1,10 @@
+apiVersion: 1
+providers:
+  - name: 'Operations Lab'
+    orgId: 1
+    folder: 'Operations Lab'
+    type: file
+    disableDeletion: true
+    editable: false
+    options:
+      path: /var/lib/grafana/dashboards
