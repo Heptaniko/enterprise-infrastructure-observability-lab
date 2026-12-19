@@ -39,3 +39,9 @@ The restore script requires the exact confirmation word `RESTORE`. It stops on S
 - No encryption is applied.
 - The script assumes Docker Compose and gzip are installed on the host.
 - A backup is only useful after a restore has been tested.
+
+## Automated integration drill
+
+GitHub Actions runs `scripts/backup-restore-smoke-test.sh` against its disposable CI database. The script creates a backup, inserts a post-backup marker, restores the backup, and verifies that the earlier event remains while the later event is gone.
+
+**This script is destructive.** It drops and recreates the public schema through the restore script. Run it only against a disposable lab database.
