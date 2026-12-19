@@ -10,23 +10,23 @@ groups:
           summary: "Prometheus target is unavailable"
           description: "Target {{ $labels.job }} ({{ $labels.instance }}) has been down for more than 1 minute."
 
-      - alert: HostHighCPU
+      - alert: NodeExporterHighCPU
         expr: 100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 85
         for: 5m
         labels:
           severity: warning
         annotations:
-          summary: "Host CPU usage is high"
-          description: "CPU usage on {{ $labels.instance }} has exceeded 85% for 5 minutes."
+          summary: "Node Exporter CPU usage is high"
+          description: "Node Exporter CPU usage on {{ $labels.instance }} has exceeded 85% for 5 minutes."
 
-      - alert: HostHighMemory
+      - alert: NodeExporterHighMemory
         expr: 100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 90
         for: 5m
         labels:
           severity: warning
         annotations:
-          summary: "Host memory usage is high"
-          description: "Memory usage on {{ $labels.instance }} has exceeded 90% for 5 minutes."
+          summary: "Node Exporter memory usage is high"
+          description: "Node Exporter memory usage on {{ $labels.instance }} has exceeded 90% for 5 minutes."
 
       - alert: ApiHighP95Latency
         expr: histogram_quantile(0.95, sum by (le) (rate(ops_lab_request_duration_seconds_bucket[5m]))) > 1
