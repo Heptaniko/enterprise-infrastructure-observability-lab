@@ -8,9 +8,9 @@ The goal is to practise the operational lifecycle: deploy services, monitor heal
 
 - **Nginx + FastAPI:** local HTTP entry point, health endpoints, event API and Prometheus metrics.
 - **PostgreSQL:** isolated database network and persistent named volume.
-- **Prometheus + Node Exporter:** application and Node Exporter metrics, alert rules, and optional file-based discovery for a separate Linux VM.
+- **Prometheus + Node Exporter:** application and Node Exporter metrics, alert rules, optional file-based discovery for a separate Linux VM, and 15-day TSDB retention.
 - **Grafana:** provisioned Prometheus/Loki data sources and infrastructure dashboard.
-- **Loki + Alloy:** container log collection and centralised querying.
+- **Loki + Alloy:** container log collection, centralised querying and persistent Loki storage.
 - **Ansible:** repeatable baseline configuration of a dedicated Ubuntu/Debian lab VM.
 
 ## Start
