@@ -24,6 +24,7 @@ wait_for "PostgreSQL via API" "$BASE_URL/db/health"
 wait_for "Prometheus" "$PROMETHEUS_URL/-/ready"
 wait_for "Grafana" "$GRAFANA_URL/api/health"
 wait_for "Loki" "$LOKI_URL/ready"
+wait_for "Grafana Alloy" "http://127.0.0.1:12345/-/ready"
 
 curl --silent --show-error --fail -X POST "$BASE_URL/events" \
   -H 'Content-Type: application/json' \
@@ -40,7 +41,7 @@ for ((i=1; i<=30; i++)); do
   fi
   sleep 2
 done
-"$targets_ok" = true || { echo "ERROR: Prometheus targets did not all become UP" >&2; exit 1; }
+[[ "$targets_ok" == true ]] || { echo "ERROR: Prometheus targets did not all become UP" >&2; exit 1; }
 printf 'PASS: all Prometheus scrape targets are UP\n'
 
 dashboard_ok=false
@@ -53,7 +54,7 @@ for ((i=1; i<=30; i++)); do
   fi
   sleep 2
 done
-"$dashboard_ok" = true || { echo "ERROR: provisioned Grafana dashboard is unavailable" >&2; exit 1; }
+[[ "$dashboard_ok" == true ]] || { echo "ERROR: provisioned Grafana dashboard is unavailable" >&2; exit 1; }
 printf 'PASS: provisioned Grafana dashboard is available\n'
 
 printf 'PASS: infrastructure smoke tests completed\n'
