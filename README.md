@@ -45,7 +45,7 @@ Restore a selected dump (destructive; requires typing `RESTORE`):
 bash scripts/restore-postgres.sh backups/ops_lab_TIMESTAMP.sql.gz
 ```
 
-Follow `docs/runbooks/backup-restore.md` for verification. The API and database failure drills are in `docs/runbooks/failure-recovery.md`.
+Follow `docs/runbooks/backup-restore.md` for verification. The API and database failure drills are in `docs/runbooks/failure-recovery.md`. LogQL examples and an investigation workflow are in `docs/runbooks/log-investigation.md`.
 
 ## Linux configuration with Ansible
 
