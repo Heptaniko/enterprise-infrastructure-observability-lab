@@ -44,3 +44,18 @@ def test_event_persistence():
     listed = client.get("/events")
     assert listed.status_code == 200
     assert any(event["id"] == event_id and event["message"] == message for event in listed.json())
+
+
+def test_event_rejects_empty_message():
+    response = client.post("/events", json={"message": ""})
+    assert response.status_code == 422
+
+
+def test_event_rejects_message_over_limit():
+    response = client.post("/events", json={"message": "x" * 501})
+    assert response.status_code == 422
+
+
+def test_event_requires_message():
+    response = client.post("/events", json={})
+    assert response.status_code == 422
