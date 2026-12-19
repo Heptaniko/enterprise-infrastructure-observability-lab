@@ -4,7 +4,7 @@
 
 The diagram below shows the three Docker Compose networks and the main application, telemetry, and log flows.
 
-![Enterprise infrastructure observability architecture](architecture.png)
+![Enterprise infrastructure observability architecture](architecture.svg)
 
 **Request path:** Local operator → Nginx → FastAPI → PostgreSQL.  
 **Metrics path:** Prometheus scrapes FastAPI and Node Exporter; Grafana queries Prometheus.  
