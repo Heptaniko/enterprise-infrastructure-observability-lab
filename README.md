@@ -58,7 +58,8 @@ A baseline playbook is provided in `infra/ansible/`. It targets a dedicated Ubun
 - Metrics, dashboards, alert rules and centralised container logs.
 - API-to-database integration and persistence.
 - Backup/restore procedures and controlled failure-recovery drills.
-- Automated tests and Compose validation in GitHub Actions.
+- Automated API/database tests, configuration validation, and end-to-end Docker Compose smoke tests in GitHub Actions.
+- HTTP 5xx error-rate metrics and alerting; bounded Docker JSON log rotation.
 
 ## Security and limitations
 
@@ -68,7 +69,7 @@ Alloy mounts the Docker Engine socket, which grants powerful access to the Docke
 
 ## Validation status
 
-GitHub Actions runs Python tests against PostgreSQL and validates the Compose configuration. Local runtime checks, log ingestion, dashboard/alert behaviour, Ansible execution against a real VM and restore drills must be completed on the target machine before claiming operational validation. Record actual results and add screenshots under `docs/screenshots/`; do not use mock evidence.
+GitHub Actions runs Python tests against PostgreSQL, validates YAML/JSON and Prometheus rules, then starts the complete Compose stack and runs end-to-end smoke checks against the API, database, Prometheus targets and provisioned Grafana dashboard. Local runtime checks, log ingestion, dashboard/alert behaviour, Ansible execution against a real VM and restore drills must be completed on the target machine before claiming operational validation. Record actual results and add screenshots under `docs/screenshots/`; do not use mock evidence.
 
 ## Suggested interview walkthrough
 
