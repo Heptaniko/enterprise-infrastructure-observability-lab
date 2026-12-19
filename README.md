@@ -11,6 +11,13 @@ Open: app `http://localhost`, Prometheus `http://localhost:9090`, Grafana `http:
 
 Grafana provisions Prometheus and Loki data sources plus the version-controlled **Operations Lab — Infrastructure Overview** dashboard automatically. Alloy discovers Docker containers and forwards their logs to Loki. Prometheus evaluates infrastructure and API alert rules; inspect active rules and alerts at `http://localhost:9090/alerts`.
 
+## API operations
+- `GET /health`: application liveness.
+- `GET /db/health`: PostgreSQL connectivity.
+- `POST /events`: persist an event, JSON body `{"message":"example event"}`.
+- `GET /events`: list the latest 100 persisted events.
+- `GET /metrics`: Prometheus metrics.
+
 ## Security notes
 This is a local lab, not a production deployment. Do not expose it publicly. Change example passwords. Never commit `.env`, secrets, or Terraform state. Do not run `docker compose down -v` unless you intend to delete persistent data.
 
@@ -23,8 +30,8 @@ Alloy mounts the Docker Engine socket to discover and read container logs. Acces
 - [x] Provisioned Grafana infrastructure dashboard
 - [x] Grafana Alloy Docker log collection pipeline
 - [x] Prometheus infrastructure and API alert rules
-- [ ] Validate Alloy ingestion and alert evaluation on target laptop
-- [ ] Connect FastAPI to PostgreSQL with a tested persistence path
+- [x] FastAPI PostgreSQL connectivity and event persistence
+- [ ] Validate Alloy ingestion, dashboard and alert evaluation on target laptop
 - [ ] Configure a dedicated Linux VM with Ansible
 - [ ] Provision an isolated environment with Terraform
 - [ ] Perform backup/restore and failure-recovery drills
