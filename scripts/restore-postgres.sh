@@ -11,9 +11,10 @@ backup="$1"
 [[ "$backup" = /* ]] || backup="${ROOT_DIR}/$backup"
 [[ -f "$backup" && -s "$backup" ]] || { echo "Backup file missing or empty: $backup" >&2; exit 1; }
 
-echo "WARNING: this replaces the current public schema in the configured database."
+echo "WARNING: this DROPS and recreates the public schema in the configured database."
 read -r -p "Type RESTORE to continue: " confirmation
 [[ "$confirmation" == "RESTORE" ]] || { echo "Restore cancelled."; exit 1; }
 
+docker compose -f "${ROOT_DIR}/docker-compose.yml" exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"'
 gzip -dc "$backup" | docker compose -f "${ROOT_DIR}/docker-compose.yml" exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 echo "Restore completed from: $backup"
