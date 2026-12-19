@@ -1,26 +1,29 @@
 # Enterprise Infrastructure & Observability Lab
 
-A local enterprise-style operations lab built with Docker Compose, FastAPI, PostgreSQL, Nginx, Prometheus, Grafana, Loki, and Node Exporter. Ansible, Terraform, log shipping, and CI foundations are included for staged expansion.
+A local enterprise-style operations lab built with Docker Compose, FastAPI, PostgreSQL, Nginx, Prometheus, Grafana, Loki, Grafana Alloy, and Node Exporter. Ansible and Terraform foundations are included for staged expansion.
 
 ## Start
 1. Copy `.env.example` to `.env` and change both passwords.
 2. Run `docker compose up -d --build`.
 3. Check `docker compose ps`.
 
-Open: app `http://localhost`, Prometheus `http://localhost:9090`, Grafana `http://localhost:3000`, Loki readiness `http://localhost:3100/ready`.
+Open: app `http://localhost`, Prometheus `http://localhost:9090`, Grafana `http://localhost:3000`, Loki readiness `http://localhost:3100/ready`, Alloy UI `http://localhost:12345/graph`.
 
-Grafana provisions Prometheus and Loki data sources plus the version-controlled **Operations Lab — Infrastructure Overview** dashboard automatically.
+Grafana provisions Prometheus and Loki data sources plus the version-controlled **Operations Lab — Infrastructure Overview** dashboard automatically. Alloy discovers Docker containers and forwards their logs to Loki. Prometheus evaluates infrastructure and API alert rules; inspect active rules and alerts at `http://localhost:9090/alerts`.
 
-## Scope and safety
+## Security notes
 This is a local lab, not a production deployment. Do not expose it publicly. Change example passwords. Never commit `.env`, secrets, or Terraform state. Do not run `docker compose down -v` unless you intend to delete persistent data.
+
+Alloy mounts the Docker Engine socket to discover and read container logs. Access to this socket can grant control over the Docker daemon; run this lab only on a trusted local machine and do not expose the Alloy UI or Docker socket to untrusted networks.
 
 ## Roadmap
 - [x] Initial Compose architecture and API instrumentation
-- [x] Metrics and log storage configuration
+- [x] Prometheus metrics and Loki storage
 - [x] CI validation foundation
 - [x] Provisioned Grafana infrastructure dashboard
-- [ ] Validate dashboard on target laptop and capture evidence
-- [ ] Add Grafana Alloy log shipping and operational alert rules
+- [x] Grafana Alloy Docker log collection pipeline
+- [x] Prometheus infrastructure and API alert rules
+- [ ] Validate Alloy ingestion and alert evaluation on target laptop
 - [ ] Connect FastAPI to PostgreSQL with a tested persistence path
 - [ ] Configure a dedicated Linux VM with Ansible
 - [ ] Provision an isolated environment with Terraform
