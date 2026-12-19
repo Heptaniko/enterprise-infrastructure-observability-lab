@@ -70,7 +70,7 @@
     {
       "id": 2,
       "type": "timeseries",
-      "title": "CPU usage (%)",
+      "title": "Node Exporter CPU usage (%)",
       "gridPos": {
         "h": 8,
         "w": 9,
@@ -109,7 +109,7 @@
     {
       "id": 3,
       "type": "timeseries",
-      "title": "Memory usage (%)",
+      "title": "Node Exporter memory usage (%)",
       "gridPos": {
         "h": 8,
         "w": 9,
