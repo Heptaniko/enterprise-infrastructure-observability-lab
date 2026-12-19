@@ -38,6 +38,7 @@ jobs:
           bash -n scripts/backup-postgres.sh
           bash -n scripts/restore-postgres.sh
           bash -n scripts/smoke-test.sh
+          bash -n scripts/backup-restore-smoke-test.sh
       - name: Validate Ansible playbook and configuration files
         run: |
           python -m pip install --upgrade pip ansible-core
@@ -90,6 +91,8 @@ jobs:
         run: docker compose up -d --build
       - name: Run end-to-end smoke tests
         run: bash scripts/smoke-test.sh
+      - name: Run destructive backup and restore drill (disposable CI database)
+        run: bash scripts/backup-restore-smoke-test.sh
       - name: Collect service logs on failure
         if: failure()
         run: docker compose logs --no-color
