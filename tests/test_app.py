@@ -67,3 +67,23 @@ def test_unmatched_request_is_counted_with_bounded_path_label():
     metrics_response = client.get("/metrics")
     assert 'path="unmatched"' in metrics_response.text
     assert 'status_code="404"' in metrics_response.text
+
+
+def test_restore_refuses_corrupt_backup_before_database_changes(tmp_path):
+    import subprocess
+    from pathlib import Path
+
+    backup = tmp_path / "corrupt.sql.gz"
+    backup.write_bytes(b"not a gzip archive")
+    script = Path(__file__).resolve().parents[1] / "scripts" / "restore-postgres.sh"
+
+    result = subprocess.run(
+        ["bash", str(script), str(backup)],
+        input="RESTORE\\n",
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+
+    assert result.returncode != 0
+    assert "Backup archive is corrupt" in result.stderr
