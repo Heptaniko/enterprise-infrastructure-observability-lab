@@ -36,3 +36,15 @@ groups:
         annotations:
           summary: "API p95 latency is high"
           description: "API p95 request latency has exceeded 1 second for 5 minutes."
+
+      - alert: ApiHigh5xxErrorRatio
+        expr: |
+          sum(rate(ops_lab_requests_total{status_code=~"5.."}[5m]))
+          /
+          clamp_min(sum(rate(ops_lab_requests_total[5m])), 0.001) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "API 5xx error ratio is elevated"
+          description: "More than 5% of API requests have returned 5xx responses for 5 minutes."
