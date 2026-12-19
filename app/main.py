@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
 app = FastAPI(title="Operations Lab API")
-requests_total = Counter("ops_lab_requests_total", "HTTP requests", ["method", "path"])
+requests_total = Counter("ops_lab_requests_total", "HTTP requests", ["method", "path", "status_code"])
 request_duration = Histogram("ops_lab_request_duration_seconds", "HTTP request latency", ["path"])
 started_at = time.time()
 
@@ -50,8 +50,10 @@ def ensure_events_table(connection: psycopg.Connection) -> None:
 async def instrument_requests(request, call_next):
     started = time.perf_counter()
     response = await call_next(request)
-    request_duration.labels(request.url.path).observe(time.perf_counter() - started)
-    requests_total.labels(request.method, request.url.path).inc()
+    route = request.scope.get("route")
+    path = route.path if route is not None else "unmatched"
+    request_duration.labels(path).observe(time.perf_counter() - started)
+    requests_total.labels(request.method, path, str(response.status_code)).inc()
     return response
 
 
