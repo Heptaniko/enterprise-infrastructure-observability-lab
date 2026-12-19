@@ -80,4 +80,4 @@ GitHub Actions runs Python tests against PostgreSQL, validates YAML/JSON and Pro
 5. Walk through an API/database failure drill and a tested backup restore.
 6. Explain the Ansible playbook and its scope on the separate Linux VM.
 
-See `docs/architecture.md`, `docs/security.md` and `docs/runbooks/` for details.
+See `docs/operations-guide.md` for routine checks and alert response, and `docs/architecture.md`, `docs/security.md` and `docs/runbooks/` for details.
