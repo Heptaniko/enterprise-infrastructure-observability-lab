@@ -31,11 +31,29 @@ curl --silent --show-error --fail -X POST "$BASE_URL/events" \
 curl --silent --show-error --fail "$BASE_URL/events" | grep -q 'CI end-to-end smoke test'
 printf 'PASS: event API persists and returns an event\n'
 
-curl --silent --show-error --fail "$PROMETHEUS_URL/api/v1/targets" |
-  python -c 'import json,sys; data=json.load(sys.stdin); targets=data["data"]["activeTargets"]; bad=[t for t in targets if t["health"] != "up"]; assert targets and not bad, f"Unhealthy Prometheus targets: {bad}"; print(f"PASS: {len(targets)} Prometheus targets UP")'
+targets_ok=false
+for ((i=1; i<=30; i++)); do
+  if curl --silent --show-error --fail "$PROMETHEUS_URL/api/v1/targets" |
+    python -c 'import json,sys; d=json.load(sys.stdin)["data"]["activeTargets"]; assert d and all(t["health"] == "up" for t in d)' 2>/dev/null; then
+    targets_ok=true
+    break
+  fi
+  sleep 2
+done
+"$targets_ok" = true || { echo "ERROR: Prometheus targets did not all become UP" >&2; exit 1; }
+printf 'PASS: all Prometheus scrape targets are UP\n'
 
-curl --silent --show-error --fail -u "${GRAFANA_ADMIN_USER:-admin}:${GRAFANA_ADMIN_PASSWORD:-change-me-grafana}" \
-  "$GRAFANA_URL/api/dashboards/uid/ops-infrastructure-overview" |
-  python -c 'import json,sys; d=json.load(sys.stdin); assert d["dashboard"]["panels"]; print("PASS: provisioned Grafana dashboard is available")'
+dashboard_ok=false
+for ((i=1; i<=30; i++)); do
+  if curl --silent --show-error --fail -u "${GRAFANA_ADMIN_USER:-admin}:${GRAFANA_ADMIN_PASSWORD:-change-me-grafana}" \
+    "$GRAFANA_URL/api/dashboards/uid/ops-infrastructure-overview" |
+    python -c 'import json,sys; d=json.load(sys.stdin); assert d["dashboard"]["panels"]' 2>/dev/null; then
+    dashboard_ok=true
+    break
+  fi
+  sleep 2
+done
+"$dashboard_ok" = true || { echo "ERROR: provisioned Grafana dashboard is unavailable" >&2; exit 1; }
+printf 'PASS: provisioned Grafana dashboard is available\n'
 
 printf 'PASS: infrastructure smoke tests completed\n'
